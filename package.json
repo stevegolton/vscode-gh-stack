@@ -1,0 +1,284 @@
+{
+  "name": "vscode-gh-stack",
+  "displayName": "GitHub Stack (gh stack)",
+  "description": "Shows the current GitHub stack (gh stack) you are on and lists the branches involved.",
+  "version": "1.0.0",
+  "publisher": "stevegolton",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Source Control",
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "node esbuild.js --production",
+    "compile": "tsc -p . --noEmit",
+    "watch": "node esbuild.js --watch",
+    "package": "node package-vsix.js"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "gh-stack-container",
+          "title": "GitHub Stack",
+          "icon": "media/stack-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "gh-stack-container": [
+        {
+          "id": "gh-stack.views.stack",
+          "name": "Current Stack"
+        }
+      ],
+      "scm": [
+        {
+          "id": "gh-stack.views.scmStack",
+          "name": "GitHub Stack",
+          "when": "config.gh-stack.showInScm"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "gh-stack.openStack",
+        "title": "Open / Switch Stack",
+        "icon": "$(layers)"
+      },
+      {
+        "command": "gh-stack.refresh",
+        "title": "Refresh Stack",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "gh-stack.focusView",
+        "title": "Show Current GitHub Stack"
+      },
+      {
+        "command": "gh-stack.syncStack",
+        "title": "Sync Stack",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "gh-stack.pushStack",
+        "title": "Push Stack",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "gh-stack.openStackOnGitHub",
+        "title": "Open Stack on GitHub",
+        "icon": "$(globe)"
+      },
+      {
+        "command": "gh-stack.openPR",
+        "title": "Open PR on GitHub",
+        "icon": "$(globe)"
+      },
+      {
+        "command": "gh-stack.selectTrunkBranch",
+        "title": "Select Trunk Branch",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "gh-stack.checkoutBranch",
+        "title": "Checkout Branch",
+        "icon": "$(git-pull-request-go-to-changes)"
+      },
+      {
+        "command": "gh-stack.copyPrUrl",
+        "title": "Copy PR URL",
+        "icon": "$(link)"
+      },
+      {
+        "command": "gh-stack.copyBranch",
+        "title": "Copy Branch Name",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "gh-stack.openDiff",
+        "title": "Open File Diff"
+      },
+      {
+        "command": "gh-stack.revertFile",
+        "title": "Revert File Changes",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "gh-stack.squashCommits",
+        "title": "Squash Commits",
+        "icon": "$(fold)"
+      },
+      {
+        "command": "gh-stack.expandAll",
+        "title": "Expand All",
+        "icon": "$(expand-all)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "gh-stack.openStack",
+          "when": "view == gh-stack.views.stack || view == gh-stack.views.scmStack",
+          "group": "navigation@0"
+        },
+        {
+          "command": "gh-stack.refresh",
+          "when": "view == gh-stack.views.stack || view == gh-stack.views.scmStack",
+          "group": "navigation@1"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "gh-stack.openStackOnGitHub",
+          "when": "(view == gh-stack.views.stack || view == gh-stack.views.scmStack) && viewItem == stackSummaryWithUrl",
+          "group": "inline@1"
+        },
+        {
+          "command": "gh-stack.syncStack",
+          "when": "(view == gh-stack.views.stack || view == gh-stack.views.scmStack) && viewItem =~ /^stackSummary/",
+          "group": "inline@2"
+        },
+        {
+          "command": "gh-stack.pushStack",
+          "when": "(view == gh-stack.views.stack || view == gh-stack.views.scmStack) && viewItem =~ /^stackSummary/",
+          "group": "inline@3"
+        },
+        {
+          "command": "gh-stack.openPR",
+          "when": "(view == gh-stack.views.stack || view == gh-stack.views.scmStack) && viewItem =~ /^stackBranch.*WithPr$/",
+          "group": "inline@1"
+        },
+        {
+          "command": "gh-stack.selectTrunkBranch",
+          "when": "(view == gh-stack.views.stack || view == gh-stack.views.scmStack) && (viewItem == stackTrunkNotCurrentStandalone || viewItem == stackTrunkCurrent || viewItem == stackBranchCurrentStandalone || viewItem == standaloneBranchDetached)",
+          "group": "inline@1"
+        },
+        {
+          "command": "gh-stack.checkoutBranch",
+          "when": "(view == gh-stack.views.stack || view == gh-stack.views.scmStack) && (viewItem =~ /^stackBranchNotCurrent/ || viewItem =~ /^stackTrunkNotCurrent/)",
+          "group": "inline@2"
+        },
+        {
+          "command": "gh-stack.revertFile",
+          "when": "(view == gh-stack.views.stack || view == gh-stack.views.scmStack) && viewItem == stackDiffFileWorkingTree",
+          "group": "inline@1"
+        },
+        {
+          "command": "gh-stack.squashCommits",
+          "when": "(view == gh-stack.views.stack || view == gh-stack.views.scmStack) && viewItem == stackCommitsGroupSquashable",
+          "group": "inline@1"
+        },
+        {
+          "command": "gh-stack.expandAll",
+          "when": "(view == gh-stack.views.stack || view == gh-stack.views.scmStack) && (viewItem == stackChangesGroup || viewItem == stackCommit)",
+          "group": "inline@1"
+        },
+        {
+          "command": "gh-stack.copyPrUrl",
+          "when": "(view == gh-stack.views.stack || view == gh-stack.views.scmStack) && viewItem =~ /^stackBranch.*WithPr$/",
+          "group": "1_copy@1"
+        },
+        {
+          "command": "gh-stack.copyBranch",
+          "when": "(view == gh-stack.views.stack || view == gh-stack.views.scmStack) && (viewItem =~ /^stackBranch/ || viewItem =~ /^stackTrunk/)",
+          "group": "1_copy@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "gh-stack.syncStack",
+          "when": "false"
+        },
+        {
+          "command": "gh-stack.pushStack",
+          "when": "false"
+        },
+        {
+          "command": "gh-stack.openStackOnGitHub",
+          "when": "false"
+        },
+        {
+          "command": "gh-stack.openPR",
+          "when": "false"
+        },
+        {
+          "command": "gh-stack.checkoutBranch",
+          "when": "false"
+        },
+        {
+          "command": "gh-stack.copyPrUrl",
+          "when": "false"
+        },
+        {
+          "command": "gh-stack.copyBranch",
+          "when": "false"
+        },
+        {
+          "command": "gh-stack.openDiff",
+          "when": "false"
+        },
+        {
+          "command": "gh-stack.revertFile",
+          "when": "false"
+        },
+        {
+          "command": "gh-stack.squashCommits",
+          "when": "false"
+        },
+        {
+          "command": "gh-stack.expandAll",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "type": "object",
+      "title": "GitHub Stack Configuration",
+      "properties": {
+        "gh-stack.showInScm": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to also show the GitHub Stack view in the Source Control (SCM) panel."
+        },
+        "gh-stack.branchOrder": {
+          "type": "string",
+          "enum": [
+            "topToBottom",
+            "bottomToTop"
+          ],
+          "default": "topToBottom",
+          "description": "Order in which stack branches are listed (topToBottom puts the stack tip at the top like 'gh stack view'; bottomToTop puts trunk-closest first)."
+        },
+        "gh-stack.statusBar": {
+          "type": "string",
+          "enum": [
+            "whenInStack",
+            "always",
+            "never"
+          ],
+          "default": "whenInStack",
+          "description": "When to display the current gh stack indicator in the Status Bar."
+        },
+        "gh-stack.trunkBranch": {
+          "type": "string",
+          "default": "",
+          "description": "Override the trunk branch used for standalone (non-stack) branches. Leave empty to auto-detect."
+        }
+      }
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.80.0",
+    "esbuild": "^0.28.1",
+    "typescript": "^5.3.3"
+  }
+}
