@@ -2,8 +2,13 @@
   "name": "vscode-gh-stack",
   "displayName": "GitHub Stack (gh stack)",
   "description": "Shows the current GitHub stack (gh stack) you are on and lists the branches involved.",
-  "version": "1.0.0",
+  "version": "0.0.1",
   "publisher": "stevegolton",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/stevegolton/vscode-gh-stack.git"
+  },
   "engines": {
     "vscode": "^1.80.0"
   },
@@ -20,7 +25,8 @@
     "build": "node esbuild.js --production",
     "compile": "tsc -p . --noEmit",
     "watch": "node esbuild.js --watch",
-    "package": "node package-vsix.js"
+    "package": "vsce package --no-dependencies",
+    "package:legacy": "node package-vsix.js"
   },
   "contributes": {
     "viewsContainers": {
@@ -278,7 +284,11 @@
   "devDependencies": {
     "@types/node": "^20.11.0",
     "@types/vscode": "^1.80.0",
+    "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.1",
     "typescript": "^5.3.3"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }
