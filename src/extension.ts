@@ -312,6 +312,81 @@ export function activate(context: vscode.ExtensionContext): void {
     }
   );
 
+  // Command: Initialize Stack from Current Branch
+  const initStackCommand = vscode.commands.registerCommand(
+    'gh-stack.initStack',
+    async (item: StackTreeItem | undefined) => {
+      const workspaceRoot = treeDataProvider.getWorkspaceRoot();
+      if (!workspaceRoot) {
+        vscode.window.showErrorMessage('No workspace folder open.');
+        return;
+      }
+
+      let branchName: string | undefined;
+      let trunk: string | undefined;
+      let isDetached = false;
+
+      if (item instanceof StandaloneBranchTreeItem) {
+        branchName = item.branchName;
+        trunk = item.trunk;
+        isDetached = Boolean(item.isDetached);
+      } else {
+        const state = await ghStackService.getStackState(workspaceRoot);
+        if (state.kind === 'active') {
+          vscode.window.showInformationMessage(
+            `Branch '${state.currentBranch}' is already part of a stack.`
+          );
+          return;
+        }
+        if (state.kind === 'onTrunk') {
+          vscode.window.showInformationMessage(
+            `Checked out on trunk branch '${state.trunk}'. Switch to a branch to initialize a stack.`
+          );
+          return;
+        }
+        if (state.kind === 'ambiguous') {
+          vscode.window.showErrorMessage(
+            'Current branch is associated with multiple stacks. Check out a standalone branch first.'
+          );
+          return;
+        }
+        if (state.kind !== 'standaloneBranch') {
+          vscode.window.showErrorMessage('No current branch available to initialize a stack from.');
+          return;
+        }
+        branchName = state.branchName;
+        trunk = state.trunk;
+        isDetached = Boolean(state.isDetached);
+      }
+
+      if (isDetached || !branchName) {
+        vscode.window.showErrorMessage(
+          'Cannot initialize a stack from a detached HEAD. Check out a branch first.'
+        );
+        return;
+      }
+
+      await vscode.window.withProgress(
+        {
+          location: vscode.ProgressLocation.Notification,
+          title: `Initializing stack with branch '${branchName}'...`,
+          cancellable: false,
+        },
+        async () => {
+          try {
+            const message = await ghStackService.initStack(workspaceRoot, branchName, trunk);
+            treeDataProvider.refresh();
+            vscode.window.showInformationMessage(message);
+          } catch (err: unknown) {
+            treeDataProvider.refresh();
+            const message = err instanceof Error ? err.message : String(err);
+            vscode.window.showErrorMessage(message);
+          }
+        }
+      );
+    }
+  );
+
   // Command: Open File Diff
   const openDiffCommand = vscode.commands.registerCommand(
     'gh-stack.openDiff',
@@ -668,6 +743,7 @@ export function activate(context: vscode.ExtensionContext): void {
     expandAllCommand,
     openStackOnGitHubCommand,
     openPrCommand,
+    initStackCommand,
     selectTrunkBranchCommand,
     checkoutBranchCommand,
     copyPrUrlCommand,

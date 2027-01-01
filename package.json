@@ -84,6 +84,11 @@
         "icon": "$(globe)"
       },
       {
+        "command": "gh-stack.initStack",
+        "title": "Initialize Stack from Branch",
+        "icon": "$(layers)"
+      },
+      {
         "command": "gh-stack.openPR",
         "title": "Open PR on GitHub",
         "icon": "$(globe)"
@@ -166,6 +171,11 @@
           "command": "gh-stack.selectTrunkBranch",
           "when": "(view == gh-stack.views.stack || view == gh-stack.views.scmStack) && (viewItem == stackTrunkNotCurrentStandalone || viewItem == stackTrunkCurrent || viewItem == stackBranchCurrentStandalone || viewItem == standaloneBranchDetached)",
           "group": "inline@1"
+        },
+        {
+          "command": "gh-stack.initStack",
+          "when": "(view == gh-stack.views.stack || view == gh-stack.views.scmStack) && viewItem == stackBranchCurrentStandalone",
+          "group": "inline@2"
         },
         {
           "command": "gh-stack.checkoutBranch",

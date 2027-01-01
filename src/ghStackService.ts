@@ -287,6 +287,13 @@ export class GhStackService {
     return this.runSerialized(() => this.runPushStackInternal(cwd, true));
   }
 
+  /**
+   * Initialize a new stack from an existing branch (`gh stack init <branch>`).
+   */
+  public initStack(cwd: string, branchName: string, trunk?: string): Promise<string> {
+    return this.runSerialized(() => this.runInitStackInternal(cwd, branchName, trunk, true));
+  }
+
   private async runSyncStackInternal(
     cwd: string,
     allowLockRetry: boolean
@@ -338,6 +345,38 @@ export class GhStackService {
         return this.runPushStackInternal(cwd, false);
       }
       throw new Error(`Failed to push stack: ${cleanCliMessage(extractErrorMessage(err))}`);
+    } finally {
+      this.activeFetchCount = Math.max(0, this.activeFetchCount - 1);
+    }
+  }
+
+  private async runInitStackInternal(
+    cwd: string,
+    branchName: string,
+    trunk: string | undefined,
+    allowLockRetry: boolean
+  ): Promise<string> {
+    this.activeFetchCount += 1;
+    try {
+      const args = ['stack', 'init'];
+      if (trunk) {
+        args.push('--base', trunk);
+      }
+      args.push(branchName);
+
+      const { stdout, stderr } = await execFileAsync('gh', args, {
+        cwd,
+        env: this.execEnv(),
+        maxBuffer: 10 * 1024 * 1024,
+      });
+      return extractLastStatusLine(stdout, stderr, 'Stack initialized.');
+    } catch (err: unknown) {
+      const code = asErrorRecord(err)?.code;
+      if (code === 8 && allowLockRetry) {
+        await delay(LOCK_RETRY_DELAY_MS);
+        return this.runInitStackInternal(cwd, branchName, trunk, false);
+      }
+      throw new Error(`Failed to initialize stack: ${cleanCliMessage(extractErrorMessage(err))}`);
     } finally {
       this.activeFetchCount = Math.max(0, this.activeFetchCount - 1);
     }
