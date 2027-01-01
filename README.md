@@ -13,6 +13,7 @@ A lightweight VS Code extension that shows the active [`gh stack`](https://githu
   - Use the inline globe action on a branch with a PR to open the PR on GitHub.
   - Inline checkout for non-current stack branches (`gh stack checkout <branch>`) and trunk (`gh stack trunk`).
   - Copy PR URL or branch name from the context menu.
+  - Submit the stack to GitHub (`gh stack submit --auto`) from the stack summary to push active branches, create/update PRs, and update the GitHub stack.
   - Initialize a new stack containing the current standalone branch (`gh stack init <branch>`), available inline on standalone branch items or from the Command Palette.
 - **Automatic Refresh**: Watches git `HEAD`, `packed-refs`, `<common-dir>/gh-stack` (worktree-aware), the built-in `vscode.git` extension state, and window focus changes.
 

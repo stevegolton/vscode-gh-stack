@@ -84,6 +84,11 @@
         "icon": "$(globe)"
       },
       {
+        "command": "gh-stack.submitStack",
+        "title": "Submit Stack",
+        "icon": "$(git-pull-request)"
+      },
+      {
         "command": "gh-stack.initStack",
         "title": "Initialize Stack from Branch",
         "icon": "$(layers)"
@@ -163,6 +168,11 @@
           "group": "inline@3"
         },
         {
+          "command": "gh-stack.submitStack",
+          "when": "(view == gh-stack.views.stack || view == gh-stack.views.scmStack) && viewItem =~ /^stackSummary/",
+          "group": "inline@4"
+        },
+        {
           "command": "gh-stack.openPR",
           "when": "(view == gh-stack.views.stack || view == gh-stack.views.scmStack) && viewItem =~ /^stackBranch.*WithPr$/",
           "group": "inline@1"
@@ -215,6 +225,10 @@
         },
         {
           "command": "gh-stack.pushStack",
+          "when": "false"
+        },
+        {
+          "command": "gh-stack.submitStack",
           "when": "false"
         },
         {
