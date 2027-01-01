@@ -288,6 +288,14 @@ export class GhStackService {
   }
 
   /**
+   * Submit the current stack to GitHub (`gh stack submit --auto`).
+   * Uses --auto because extension commands run non-interactively.
+   */
+  public submitStack(cwd: string): Promise<string> {
+    return this.runSerialized(() => this.runSubmitStackInternal(cwd, true));
+  }
+
+  /**
    * Initialize a new stack from an existing branch (`gh stack init <branch>`).
    */
   public initStack(cwd: string, branchName: string, trunk?: string): Promise<string> {
@@ -345,6 +353,27 @@ export class GhStackService {
         return this.runPushStackInternal(cwd, false);
       }
       throw new Error(`Failed to push stack: ${cleanCliMessage(extractErrorMessage(err))}`);
+    } finally {
+      this.activeFetchCount = Math.max(0, this.activeFetchCount - 1);
+    }
+  }
+
+  private async runSubmitStackInternal(cwd: string, allowLockRetry: boolean): Promise<string> {
+    this.activeFetchCount += 1;
+    try {
+      const { stdout, stderr } = await execFileAsync('gh', ['stack', 'submit', '--auto'], {
+        cwd,
+        env: this.execEnv(),
+        maxBuffer: 10 * 1024 * 1024,
+      });
+      return extractLastStatusLine(stdout, stderr, 'Stack submitted.');
+    } catch (err: unknown) {
+      const code = asErrorRecord(err)?.code;
+      if (code === 8 && allowLockRetry) {
+        await delay(LOCK_RETRY_DELAY_MS);
+        return this.runSubmitStackInternal(cwd, false);
+      }
+      throw new Error(`Failed to submit stack: ${cleanCliMessage(extractErrorMessage(err))}`);
     } finally {
       this.activeFetchCount = Math.max(0, this.activeFetchCount - 1);
     }

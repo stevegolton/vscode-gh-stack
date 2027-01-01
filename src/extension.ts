@@ -312,6 +312,55 @@ export function activate(context: vscode.ExtensionContext): void {
     }
   );
 
+  // Command: Submit Stack
+  const submitStackCommand = vscode.commands.registerCommand(
+    'gh-stack.submitStack',
+    async (item: StackTreeItem | undefined) => {
+      const workspaceRoot = treeDataProvider.getWorkspaceRoot();
+      if (!workspaceRoot) {
+        vscode.window.showErrorMessage('No workspace folder open.');
+        return;
+      }
+
+      const label =
+        item instanceof StackSummaryTreeItem && typeof item.label === 'string'
+          ? item.label
+          : 'stack';
+
+      const confirm = await vscode.window.showWarningMessage(
+        `Submit ${label} to GitHub?`,
+        {
+          modal: true,
+          detail:
+            'This pushes active branches, creates or updates pull requests, and updates the stack on GitHub. New PRs use auto-generated titles and are created as drafts.',
+        },
+        'Submit Stack'
+      );
+      if (confirm !== 'Submit Stack') {
+        return;
+      }
+
+      await vscode.window.withProgress(
+        {
+          location: vscode.ProgressLocation.Notification,
+          title: `Submitting ${label}...`,
+          cancellable: false,
+        },
+        async () => {
+          try {
+            const message = await ghStackService.submitStack(workspaceRoot);
+            treeDataProvider.refresh();
+            vscode.window.showInformationMessage(message);
+          } catch (err: unknown) {
+            treeDataProvider.refresh();
+            const message = err instanceof Error ? err.message : String(err);
+            vscode.window.showErrorMessage(message);
+          }
+        }
+      );
+    }
+  );
+
   // Command: Initialize Stack from Current Branch
   const initStackCommand = vscode.commands.registerCommand(
     'gh-stack.initStack',
@@ -743,6 +792,7 @@ export function activate(context: vscode.ExtensionContext): void {
     expandAllCommand,
     openStackOnGitHubCommand,
     openPrCommand,
+    submitStackCommand,
     initStackCommand,
     selectTrunkBranchCommand,
     checkoutBranchCommand,
